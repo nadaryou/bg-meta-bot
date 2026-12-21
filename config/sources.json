@@ -1,0 +1,22 @@
+{
+  "youtube": [
+    { "name": "JeefHS", "handle": "@JeefHS", "region": "海外上位勢" },
+    { "name": "Shadybunny", "handle": "@Shadybunny", "region": "海外上位勢(解説)" },
+    { "name": "Dogdog", "handle": "@dogdogtwitch", "region": "海外上位勢" },
+    { "name": "Zorgo", "handle": "@ZorgoHS", "region": "海外上位勢" },
+    { "name": "BeterBabbit", "handle": "@BeterBabbit", "region": "海外上位勢" },
+    { "name": "Slyders", "handle": "@Slyders_HS", "region": "海外上位勢" },
+    { "name": "XQN", "handle": "@xqn_thesad", "region": "海外上位勢" },
+    { "name": "MATSURI", "handle": "@matsurihs", "region": "日本上位勢" },
+    { "name": "Alutemu", "handle": "@Alutemu_hs", "region": "日本上位勢" },
+    { "name": "ノイズちゃんねる", "handle": "@noise77373", "region": "日本解説" },
+    { "name": "なぎBG", "handle": "@Nagi_BG", "region": "日本上位勢" }
+  ],
+  "reddit": {
+    "subreddit": "BobsTavern",
+    "minScore": 20,
+    "limit": 15
+  },
+  "lookbackHours": 36,
+  "minFreshItems": 2
+}

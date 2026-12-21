@@ -1,0 +1,52 @@
+name: BG Meta Discord Digest
+
+on:
+  schedule:
+    # 毎日 JST 08:00 (UTC 23:00) と JST 20:00 (UTC 11:00)
+    - cron: "0 23 * * *"
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: "重複チェックを無視して強制テスト配信する"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bg-meta-bot
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Collect & Send BG Meta Digest
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FORCE_RUN: ${{ github.event.inputs.force_run || 'false' }}
+        run: node scripts/run-bot.mjs
+
+      - name: Save state (seenIds & cache)
+        run: |
+          if git diff --quiet state/last-run.json; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/last-run.json
+          git commit -m "chore: update bot state [skip ci]"
+          git push
