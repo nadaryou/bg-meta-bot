@@ -4,6 +4,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const CONFIG_PATH = path.join(ROOT, "config", "sources.json");
 const STATE_PATH = path.join(ROOT, "state", "last-run.json");
+const OVERLAY_META_PATH = path.join(ROOT, "data", "meta-comps.json");
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim();
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL?.trim();
@@ -12,6 +13,25 @@ const FORCE_RUN = process.env.FORCE_RUN === "true";
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const HS_JA_URL = "https://api.hearthstonejson.com/v1/latest/jaJP/cards.json";
 const HS_EN_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.json";
+
+const VALID_TRIBES = new Set([
+  "UNDEAD",
+  "BEAST",
+  "MURLOC",
+  "QUILBOAR",
+  "PIRATE",
+  "MECHANICAL",
+  "DRAGON",
+  "ELEMENTAL",
+  "DEMON",
+  "NAGA",
+  "ABERRATION",
+]);
+
+const DEFAULT_EARLY_CURVES = [
+  { name: "基本カーブ", steps: "T1購入 → T2上げ → T3購入×2(売って2体) → T4購入×2 → T5上げ+購入" },
+  { name: "3on3（速攻G3）", steps: "T1経済ミニオン → T2上げ → T3売却してG3上げ → T4盤面補強" },
+];
 
 function readJson(filePath, fallback) {
   try {
@@ -42,6 +62,10 @@ function decodeXml(str = "") {
 function truncate(str = "", max = 200) {
   if (str.length <= max) return str;
   return str.slice(0, Math.max(0, max - 1)) + "…";
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 async function resolveYouTubeChannelId(handle, cache) {
@@ -228,7 +252,7 @@ async function fetchHearthstoneContext(prevBuildKey) {
       fetch(HS_EN_URL, { signal: AbortSignal.timeout(20000) }),
     ]);
     if (!jaRes.ok || !enRes.ok) {
-      return { buildKey, patchUpdated, glossaryText: "" };
+      return { buildKey, patchUpdated, glossaryText: "", validJaCardNames: new Set() };
     }
 
     const [jaCards, enCards] = await Promise.all([jaRes.json(), enRes.json()]);
@@ -238,9 +262,14 @@ async function fetchHearthstoneContext(prevBuildKey) {
     }
 
     const seenPairs = new Set();
+    const validJaCardNames = new Set();
     const lines = [];
     for (const c of jaCards) {
-      if (!c.isBattlegroundsPoolMinion || !c.name || !c.techLevel) continue;
+      if (!c.name) continue;
+      if (c.isBattlegroundsPoolMinion || c.type === "BATTLEGROUND_SPELL") {
+        validJaCardNames.add(c.name);
+      }
+      if (!c.isBattlegroundsPoolMinion || !c.techLevel) continue;
       const en = enById.get(c.id);
       if (!en) continue;
       const pairKey = `${en}|${c.name}`;
@@ -253,54 +282,168 @@ async function fetchHearthstoneContext(prevBuildKey) {
       buildKey,
       patchUpdated,
       glossaryText: lines.slice(0, 260).join("\n"),
+      validJaCardNames,
     };
   } catch (err) {
     console.warn("[HearthstoneJSON] 取得スキップ:", err.message);
-    return { buildKey: prevBuildKey, patchUpdated: false, glossaryText: "" };
+    return {
+      buildKey: prevBuildKey,
+      patchUpdated: false,
+      glossaryText: "",
+      validJaCardNames: new Set(),
+    };
   }
 }
 
+// タイムアウト(90秒)保護・503単発リトライ・次モデルフォールバック対応
 async function analyzeWithGemini(prompt) {
   for (const model of MODELS) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: "application/json",
-        },
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
 
-    if (res.status === 429) {
-      console.log(
-        `[Gemini] 無料枠のレート上限(429)に達したため、料金防止のため今回は安全に終了します (${model})。`
-      );
-      return { quotaStopped: true };
-    }
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: "application/json",
+            },
+          }),
+          signal: AbortSignal.timeout(90000),
+        });
+      } catch (err) {
+        console.warn(
+          `[Gemini] ${model} 通信エラー/タイムアウト (${err.name}: ${err.message}) -> 次のモデルへ切替`
+        );
+        break;
+      }
 
-    if (!res.ok) {
-      const errText = await res.text();
-      console.warn(`[Gemini] ${model} failed (${res.status}): ${errText.slice(0, 200)}`);
-      continue;
-    }
+      if (res.status === 429) {
+        console.log(
+          `[Gemini] 無料枠のレート上限(429)に達したため、料金防止のため安全に終了します (${model})。`
+        );
+        return { quotaStopped: true };
+      }
 
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) continue;
+      if (res.status === 503 && attempt === 1) {
+        console.warn(`[Gemini] ${model} が一時混雑(503)のため8秒後に1回だけ再試行します...`);
+        await sleep(8000);
+        continue;
+      }
 
-    try {
-      const parsed = JSON.parse(text);
-      return { quotaStopped: false, model, result: parsed };
-    } catch {
-      console.warn(`[Gemini] JSONパース失敗 (${model})`);
+      if (!res.ok) {
+        const errText = await res.text();
+        console.warn(`[Gemini] ${model} failed (${res.status}): ${errText.slice(0, 200)}`);
+        break;
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) break;
+
+      try {
+        const parsed = JSON.parse(text);
+        return { quotaStopped: false, model, result: parsed };
+      } catch {
+        console.warn(`[Gemini] JSONパース失敗 (${model})`);
+        break;
+      }
     }
   }
   return { quotaStopped: false, result: null };
+}
+
+// オーバーレイ（bg-coach）用の data/meta-comps.json を最新トレンドで更新
+function updateOverlayMetaFile(aiResult, validJaCardNames) {
+  const existing = readJson(OVERLAY_META_PATH, {
+    version: "initial",
+    earlyCurves: DEFAULT_EARLY_CURVES,
+    comps: [],
+  });
+
+  const existingComps = Array.isArray(existing.comps) ? existing.comps : [];
+  const incoming = [];
+
+  for (const comp of (aiResult.comps ?? []).slice(0, 3)) {
+    const name = String(comp.name ?? "").trim();
+    if (!name) continue;
+
+    const rawKeys = Array.isArray(comp.keyCards) ? comp.keyCards : [];
+    const rawSupports = Array.isArray(comp.supportCards) ? comp.supportCards : [];
+
+    // 現行プールにある正確な日本語名があれば優先して残す
+    const filterCards = (list) => {
+      const cleaned = list
+        .map((s) => String(s).replace(/\(G\d+\)/g, "").trim())
+        .filter(Boolean);
+      if (validJaCardNames.size === 0) return cleaned.slice(0, 5);
+      const exact = cleaned.filter((c) => validJaCardNames.has(c));
+      return (exact.length > 0 ? exact : cleaned).slice(0, 5);
+    };
+
+    const keyCardNames = filterCards(rawKeys);
+    if (keyCardNames.length === 0) continue;
+
+    const supportCardNames = filterCards(rawSupports);
+    const requiredTribes = (Array.isArray(comp.requiredTribes) ? comp.requiredTribes : [])
+      .map((t) => String(t).toUpperCase().trim())
+      .filter((t) => VALID_TRIBES.has(t));
+
+    const tier = ["S", "A", "B"].includes(comp.overlayTier) ? comp.overlayTier : "A";
+    const targetTavernTier = Math.min(
+      6,
+      Math.max(3, Number(comp.targetTavernTier) || 5)
+    );
+
+    incoming.push({
+      id: `trend-${Buffer.from(name).toString("hex").slice(0, 12)}`,
+      name,
+      tier,
+      requiredTribes,
+      targetTavernTier,
+      planSummary: truncate(
+        `${comp.whyStrong || ""} ${comp.howToPlay || ""}`.trim(),
+        140
+      ),
+      keyCardNames,
+      supportCardNames,
+      positioningTip: truncate(
+        comp.positioningTip || "システムミニオンは右端、起動役は左端に配置。",
+        100
+      ),
+    });
+  }
+
+  if (incoming.length === 0) return false;
+
+  // 同名構成の重複を除きつつ最新トレンドを先頭へ統合（最大12構成を保持）
+  const incomingNames = new Set(incoming.map((c) => c.name));
+  const merged = [
+    ...incoming,
+    ...existingComps.filter((c) => !incomingNames.has(c.name)),
+  ].slice(0, 12);
+
+  const jstDateStr = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "Asia/Tokyo",
+  });
+
+  writeJson(OVERLAY_META_PATH, {
+    version: `${jstDateStr}-auto`,
+    earlyCurves:
+      Array.isArray(existing.earlyCurves) && existing.earlyCurves.length > 0
+        ? existing.earlyCurves
+        : DEFAULT_EARLY_CURVES,
+    comps: merged,
+  });
+
+  console.log(
+    `[Overlay] data/meta-comps.json を更新しました（新規反映: ${incoming.length}件 / 合計: ${merged.length}構成）`
+  );
+  return true;
 }
 
 async function sendToDiscord(aiResult, meta) {
@@ -433,13 +576,14 @@ async function main() {
 
   const prompt = [
     "あなたはハースストーン・バトルグラウンドの高レート分析アナリストです。",
-    "以下の海外上位勢・日本勢の最新動画およびReddit投稿を分析し、今まさに流行っている・注目されている強い構成（最大3つ）を日本語で厳選して紹介JSONを作成してください。",
+    "以下の海外上位勢・日本勢の最新動画およびReddit投稿を分析し、今まさに流行っている・注目されている強い構成（最大3つ）を日本語で厳選してJSONを作成してください。",
     "",
     "## 厳守する品質ルール",
-    "1. 【重要】雑談・ネタ・単なる愚痴・パッチ不満だけで「実戦で使える具体的な構成・コンボ・戦略」が見当たらない場合は、無理に配信せず shouldPost を false にしてください。",
+    "1. 【重要】雑談・ネタ・愚痴だけで「実戦で使える具体的な構成・コンボ・戦略」が見当たらない場合は shouldPost を false にしてください。",
     "2. 海外上位勢のトレンドを軸にしつつ、日本勢の動画に有益な構成・工夫があれば必ず盛り込んでください。",
-    "3. 英語のカード名は、末尾の「現行プールカード日英対応表」を優先して正確な公式日本語名に訳してください（表にないカードは自然な日本語訳＋英語併記）。",
-    "4. referenceUrl は必ず提供されたリスト内の実在URLをそのまま使ってください（URLを創作しないこと）。",
+    "3. keyCards と supportCards のカード名は、末尾の「現行プールカード日英対応表」の正確な公式日本語名をそのまま使ってください（括弧やグレード表記は含めない）。",
+    "4. requiredTribes は次の中から必要な種族コードだけ選んでください（種族縛りがなければ空配列 []）：UNDEAD, BEAST, MURLOC, QUILBOAR, PIRATE, MECHANICAL, DRAGON, ELEMENTAL, DEMON, NAGA, ABERRATION",
+    "5. referenceUrl は必ず提供されたリスト内の実在URLをそのまま使ってください。",
     "",
     "## 出力JSONスキーマ",
     "{",
@@ -452,10 +596,15 @@ async function main() {
     "    {",
     '      "name": "構成名（例：溢れ召喚アンデッド）",',
     '      "tierLabel": "流行 / 急上昇 / 注目コンボ など",',
+    '      "overlayTier": "S または A または B",',
+    '      "requiredTribes": ["UNDEAD"],',
+    '      "targetTavernTier": 5,',
     '      "sourceRegion": "海外上位勢 / 日本勢 / 海外・日本共通",',
-    '      "keyCards": ["キーカード1", "キーカード2", "キーカード3"],',
-    '      "whyStrong": "なぜ今強いか・注目されている理由（120文字以内）",',
-    '      "howToPlay": "移行トリガーや組み方のコツ（120文字以内）",',
+    '      "keyCards": ["公式日本語名1", "公式日本語名2", "公式日本語名3"],',
+    '      "supportCards": ["公式日本語名4", "公式日本語名5"],',
+    '      "whyStrong": "なぜ今強いか・注目されている理由（100文字以内）",',
+    '      "howToPlay": "移行トリガーや組み方のコツ（100文字以内）",',
+    '      "positioningTip": "左からの配置のコツ（60文字以内）",',
     '      "referenceTitle": "参考にした動画・投稿タイトル",',
     '      "referenceUrl": "実在URL"',
     "    }",
@@ -474,7 +623,7 @@ async function main() {
   const ai = await analyzeWithGemini(prompt);
   if (ai.quotaStopped) return;
   if (!ai.result) {
-    console.log("AIレスポンスを取得できなかったため、今回はスキップします。");
+    console.log("AIレスポンスを取得できなかったため、今回は安全にスキップします。");
     return;
   }
 
@@ -494,6 +643,10 @@ async function main() {
     return;
   }
 
+  // オーバーレイ用の meta-comps.json を更新
+  updateOverlayMetaFile(ai.result, hsCtx.validJaCardNames);
+
+  // Discord へ配信
   await sendToDiscord(ai.result, {
     model: ai.model,
     ytCount: ytVideos.length,

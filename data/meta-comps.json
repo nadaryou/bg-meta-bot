@@ -1,0 +1,217 @@
+{
+  "version": "2026-12",
+  "earlyCurves": [
+    {
+      "name": "標準カーブ（迷ったらこれ）",
+      "steps": "T1:購入 → T2:G2上げ → T3:売って2体購入 → T4:2体購入 → T5:G3上げ+購入"
+    },
+    {
+      "name": "3on3（T1経済・強ヒパ時）",
+      "steps": "T1:購入 → T2:G2上げ → T3:売ってG3上げ（盤面弱くなるのでHP余裕時）"
+    },
+    {
+      "name": "ジェレフ/G1ステイ（ペア・低G強時）",
+      "steps": "T1:購入 → T2:購入+呪文 → T3:G2上げ+購入 → T4:トリプル狙い"
+    }
+  ],
+  "comps": [
+    {
+      "id": "undead-overflow",
+      "name": "溢れ召喚アンデッド",
+      "tier": "S",
+      "requiredTribes": ["UNDEAD"],
+      "targetTavernTier": 5,
+      "planSummary": "盤面満員から断末魔トークンを溢れさせて轟く涜れしもの・コロッサスを爆育て。コアがG5以下なので無理なG6上げ不要。",
+      "keyCardNames": [
+        "轟く涜れしもの",
+        "サロナイトのコロッサス",
+        "タイタス・リーヴェンデア",
+        "縫い目のサルベージャー"
+      ],
+      "supportCardNames": [
+        "無害なボンクラ",
+        "見回りガーゴイル",
+        "こわいもの係",
+        "束縛されたシェード",
+        "義手",
+        "疫病ランナー"
+      ],
+      "positioningTip": "左から断末魔トークン生成役を並べ、タイタスは必ず一番右（7番目）に配置。"
+    },
+    {
+      "id": "aberration-discard",
+      "name": "破棄・仇討ち異形",
+      "tier": "A",
+      "requiredTribes": ["ABERRATION"],
+      "targetTavernTier": 5,
+      "planSummary": "毎ターン発動(0)の破棄エンジンと仇討ちで神祇全体を永続バフ。触手召喚で仇討ち回数を稼ぐ。",
+      "keyCardNames": [
+        "執念深い説教者",
+        "先遣者アフラス",
+        "マインドベンド徴兵官",
+        "大腐界のインフェスター"
+      ],
+      "supportCardNames": [
+        "奈落の使い",
+        "無貌の死霊術師",
+        "横滑りする生贄",
+        "大腐界の落とし子",
+        "腐る脳"
+      ],
+      "positioningTip": "挑発・蘇り役（横滑りする生贄等）を左〜中央に置き、説教者・アフラスを右端に保護。"
+    },
+    {
+      "id": "murloc-hand-keyword",
+      "name": "手札バフ＆キーワードマーロック",
+      "tier": "S",
+      "requiredTribes": ["MURLOC"],
+      "targetTavernTier": 5,
+      "planSummary": "手札のマーロックを育ててエサ係・ずっと着ているで戦闘に呼び出す、または複数キーワードでハッカーフィン連打。",
+      "keyCardNames": [
+        "ハッカーフィン",
+        "シャーマンのタイドコーラー",
+        "鮰計士",
+        "ずっと着ている"
+      ],
+      "supportCardNames": [
+        "ダイアマックのエサ係",
+        "原始フィンの見張り番",
+        "セブリの弟子",
+        "野心的な新人",
+        "バブルガンナー"
+      ],
+      "positioningTip": "聖盾持ちを先頭にし、エサ係を中盤以降まで生き残らせて手札の巨大マーロックを召喚。"
+    },
+    {
+      "id": "quilboar-gems",
+      "name": "血の宝石スケーリング・キルボア",
+      "tier": "S",
+      "requiredTribes": ["QUILBOAR"],
+      "targetTavernTier": 6,
+      "planSummary": "宝石の攻撃・体力基礎値を伸ばしつつ、アースソング・シャーマンやプリーステスで全体に大量ばら撒き。",
+      "keyCardNames": [
+        "アースソング・シャーマン",
+        "鮮赤の勇者",
+        "虚無に触れし地霊プリーステス",
+        "ドラッカリの呪い師"
+      ],
+      "supportCardNames": [
+        "今夜はジャズるボア",
+        "針だらけな笛吹き",
+        "無敵のグルメ",
+        "レイザーフェンの樹術師",
+        "番豚",
+        "ズタズタの盗賊"
+      ],
+      "positioningTip": "疾風・勝鬨ミニオンを左端に置き、鮮赤の勇者は早期発動、ドラッカリは右端保護。"
+    },
+    {
+      "id": "pirate-apm",
+      "name": "ゴールド循環・呪文海賊",
+      "tier": "A",
+      "requiredTribes": ["PIRATE"],
+      "targetTavernTier": 6,
+      "planSummary": "上限ゴールド増加とコスト減で手数を稼ぎ、ロジャース・老練の船長・フックタスクで盤面全体を爆発成長。",
+      "keyCardNames": [
+        "空軍提督ロジャース",
+        "老練の船長",
+        "略奪の達人フックタスク",
+        "自由の闘士"
+      ],
+      "supportCardNames": [
+        "悪徳銀行家",
+        "敵対的交渉屋",
+        "野心的な砲手",
+        "強足の凶賊",
+        "やり手の大盗賊",
+        "波乗りシルヴァー"
+      ],
+      "positioningTip": "操作時間確保のため、雇用序盤にゴールド生成系から回す。戦闘時は高スタッツを先頭へ。"
+    },
+    {
+      "id": "beast-deathrattle",
+      "name": "インゴウインコ断末魔獣",
+      "tier": "A",
+      "requiredTribes": ["BEAST"],
+      "targetTavernTier": 5,
+      "planSummary": "インゴウインコとタイタスで強力な断末魔を多重発動させて戦闘中に全体スタッツを急上昇させる。",
+      "keyCardNames": [
+        "インゴウインコ",
+        "タイタス・リーヴェンデア",
+        "ゴルドリン"
+      ],
+      "supportCardNames": [
+        "蘇ったウルフライダー",
+        "お宝オウム",
+        "断末魔持ち獣"
+      ],
+      "positioningTip": "インゴウインコを必ず左端（1番目）、タイタスは一番右（7番目）に配置。"
+    },
+    {
+      "id": "mech-magnetic",
+      "name": "超電磁＆聖盾メカ",
+      "tier": "A",
+      "requiredTribes": ["MECHANICAL"],
+      "targetTavernTier": 5,
+      "planSummary": "超電磁の重ね掛けと聖盾張り直しで手数勝ちを狙う。ドラッカリや終了時効果と好相性。",
+      "keyCardNames": [
+        "祖霊の自動人形",
+        "ドラッカリの呪い師",
+        "義手"
+      ],
+      "supportCardNames": [
+        "鉄の整備員",
+        "超電磁メカ全般"
+      ],
+      "positioningTip": "聖盾張り直し役の前に挑発・召喚役を配置し、相手の盾剥がし（爆破係）をケア。"
+    },
+    {
+      "id": "dragon-combat",
+      "name": "戦闘開始・終了バフドラゴン",
+      "tier": "B",
+      "requiredTribes": ["DRAGON"],
+      "targetTavernTier": 5,
+      "planSummary": "戦闘開始時バフやターン終了時効果（ドラッカリ併用）で安定して盤面サイズを伸ばす。",
+      "keyCardNames": [
+        "ドラッカリの呪い師",
+        "ブラン・ブロンズビアード"
+      ],
+      "supportCardNames": [
+        "聖盾・戦闘開始バフ持ちドラゴン"
+      ],
+      "positioningTip": "戦闘開始バフは左から発動するため、バフ付与役を左・受け手を右に並べる。"
+    },
+    {
+      "id": "elemental-scaling",
+      "name": "酒場バフ・回転エレメンタル",
+      "tier": "B",
+      "requiredTribes": ["ELEMENTAL"],
+      "targetTavernTier": 5,
+      "planSummary": "エレメンタルの売買回転で酒場スタッツと盤面を同時強化。経済力とブラン相性が鍵。",
+      "keyCardNames": [
+        "ブラン・ブロンズビアード",
+        "ドラッカリの呪い師"
+      ],
+      "supportCardNames": [
+        "回転用エレメンタル全般"
+      ],
+      "positioningTip": "終盤は回転枠を1つ空けつつ、最終戦ではリロイ・毒袋・聖盾で埋める。"
+    },
+    {
+      "id": "naga-spellcraft",
+      "name": "呪文錬成ナーガ",
+      "tier": "B",
+      "requiredTribes": ["NAGA"],
+      "targetTavernTier": 5,
+      "planSummary": "毎ターンの呪文錬成カウントを稼いで永続スケール＆聖盾・疾風を柔軟に付与。",
+      "keyCardNames": [
+        "ディープブルー・クルーナー",
+        "ゼスティ・シェイカー"
+      ],
+      "supportCardNames": [
+        "呪文錬成ナーガ全般"
+      ],
+      "positioningTip": "聖盾・疾風を毎ターン相手の弱点に合わせて付け替える。"
+    }
+  ]
+}

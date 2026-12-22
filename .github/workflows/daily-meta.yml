@@ -2,9 +2,9 @@ name: BG Meta Discord Digest
 
 on:
   schedule:
-    # 毎日 JST 08:00 (UTC 23:00) と JST 20:00 (UTC 11:00)
-    - cron: "0 23 * * *"
-    - cron: "0 11 * * *"
+    # 毎日 JST 08:17 (UTC 23:17) と JST 20:17 (UTC 11:17) — 毎時00分の混雑回避
+    - cron: "17 23 * * *"
+    - cron: "17 11 * * *"
   workflow_dispatch:
     inputs:
       force_run:
@@ -39,14 +39,14 @@ jobs:
           FORCE_RUN: ${{ github.event.inputs.force_run || 'false' }}
         run: node scripts/run-bot.mjs
 
-      - name: Save state (seenIds & cache)
+      - name: Save state & overlay meta-comps.json
         run: |
-          if git diff --quiet state/last-run.json; then
-            echo "No state changes to commit."
+          git add state/last-run.json data/meta-comps.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/last-run.json
-          git commit -m "chore: update bot state [skip ci]"
+          git commit -m "chore: update bot state and meta-comps [skip ci]"
           git push
