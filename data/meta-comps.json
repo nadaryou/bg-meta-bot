@@ -1,5 +1,5 @@
 {
-  "version": "2026-12",
+  "version": "2026-12-23-auto",
   "earlyCurves": [
     {
       "name": "標準カーブ（迷ったらこれ）",
@@ -16,10 +16,62 @@
   ],
   "comps": [
     {
+      "id": "trend-e382b4e383bc",
+      "name": "ゴールデン・タイムリープ軸コンボ",
+      "tier": "S",
+      "requiredTribes": [],
+      "targetTavernTier": 5,
+      "planSummary": "複数のゴールデン・タイムリープカードや関連ミニオンを揃えることで、圧倒的な盤面アドバンテージと膨大なスタッツを短ターンで形成できるため。 序盤からリロースペルや生成系ミニオンを駆使してパーツを集め、中盤以降に一気にバフを重ねて盤面を制圧します。",
+      "keyCardNames": [
+        "効率的なエンジニア"
+      ],
+      "supportCardNames": [
+        "ドラッカリの呪い師",
+        "ブラン・ブロンズビアード"
+      ],
+      "positioningTip": "戦闘中にバフや効果が正しく発動するよう、キーカードは左側に寄せて配置する。"
+    },
+    {
+      "id": "trend-e38396e383a9",
+      "name": "ブラッドフィン・スカラー型",
+      "tier": "A",
+      "requiredTribes": [],
+      "targetTavernTier": 5,
+      "planSummary": "ブラッドフィンの学者の効果を最大限に活かす専用サポート構築が発見され、安定した高スタッツと戦闘力を両立できるため。 学者引上げのタイミングに合わせて手札のミニオンやリソースを溜め込み、一気にシナジーを爆発させます。",
+      "keyCardNames": [
+        "ブラッドフィンの学者"
+      ],
+      "supportCardNames": [
+        "気さくなサルーンの主人",
+        "ブラン・ブロンズビアード"
+      ],
+      "positioningTip": "バフの数値を確実に乗せるため、主力アタッカーを隣接させて配置する。"
+    },
+    {
+      "id": "trend-e38395e383aa",
+      "name": "フリーズ・レイライン成長構成",
+      "tier": "A",
+      "requiredTribes": [
+        "ELEMENTAL"
+      ],
+      "targetTavernTier": 4,
+      "planSummary": "酒場をフリーズし続けることで、レイラインの化身のステータスが指数関数的に跳ね上がり、終盤の圧倒的壁役になれるため。 序盤からフリーズを多用するプレイスタイルを取り入れ、成長シナジーを持つミニオンを早めにピックアップします。",
+      "keyCardNames": [
+        "レイラインの化身"
+      ],
+      "supportCardNames": [
+        "空気のレヴナント",
+        "実験助手"
+      ],
+      "positioningTip": "成長するミニオンを守るため、挑発持ちや耐久力の高いミニオンを左側に置く。"
+    },
+    {
       "id": "undead-overflow",
       "name": "溢れ召喚アンデッド",
       "tier": "S",
-      "requiredTribes": ["UNDEAD"],
+      "requiredTribes": [
+        "UNDEAD"
+      ],
       "targetTavernTier": 5,
       "planSummary": "盤面満員から断末魔トークンを溢れさせて轟く涜れしもの・コロッサスを爆育て。コアがG5以下なので無理なG6上げ不要。",
       "keyCardNames": [
@@ -42,7 +94,9 @@
       "id": "aberration-discard",
       "name": "破棄・仇討ち異形",
       "tier": "A",
-      "requiredTribes": ["ABERRATION"],
+      "requiredTribes": [
+        "ABERRATION"
+      ],
       "targetTavernTier": 5,
       "planSummary": "毎ターン発動(0)の破棄エンジンと仇討ちで神祇全体を永続バフ。触手召喚で仇討ち回数を稼ぐ。",
       "keyCardNames": [
@@ -64,7 +118,9 @@
       "id": "murloc-hand-keyword",
       "name": "手札バフ＆キーワードマーロック",
       "tier": "S",
-      "requiredTribes": ["MURLOC"],
+      "requiredTribes": [
+        "MURLOC"
+      ],
       "targetTavernTier": 5,
       "planSummary": "手札のマーロックを育ててエサ係・ずっと着ているで戦闘に呼び出す、または複数キーワードでハッカーフィン連打。",
       "keyCardNames": [
@@ -86,7 +142,9 @@
       "id": "quilboar-gems",
       "name": "血の宝石スケーリング・キルボア",
       "tier": "S",
-      "requiredTribes": ["QUILBOAR"],
+      "requiredTribes": [
+        "QUILBOAR"
+      ],
       "targetTavernTier": 6,
       "planSummary": "宝石の攻撃・体力基礎値を伸ばしつつ、アースソング・シャーマンやプリーステスで全体に大量ばら撒き。",
       "keyCardNames": [
@@ -109,7 +167,9 @@
       "id": "pirate-apm",
       "name": "ゴールド循環・呪文海賊",
       "tier": "A",
-      "requiredTribes": ["PIRATE"],
+      "requiredTribes": [
+        "PIRATE"
+      ],
       "targetTavernTier": 6,
       "planSummary": "上限ゴールド増加とコスト減で手数を稼ぎ、ロジャース・老練の船長・フックタスクで盤面全体を爆発成長。",
       "keyCardNames": [
@@ -132,7 +192,9 @@
       "id": "beast-deathrattle",
       "name": "インゴウインコ断末魔獣",
       "tier": "A",
-      "requiredTribes": ["BEAST"],
+      "requiredTribes": [
+        "BEAST"
+      ],
       "targetTavernTier": 5,
       "planSummary": "インゴウインコとタイタスで強力な断末魔を多重発動させて戦闘中に全体スタッツを急上昇させる。",
       "keyCardNames": [
@@ -151,7 +213,9 @@
       "id": "mech-magnetic",
       "name": "超電磁＆聖盾メカ",
       "tier": "A",
-      "requiredTribes": ["MECHANICAL"],
+      "requiredTribes": [
+        "MECHANICAL"
+      ],
       "targetTavernTier": 5,
       "planSummary": "超電磁の重ね掛けと聖盾張り直しで手数勝ちを狙う。ドラッカリや終了時効果と好相性。",
       "keyCardNames": [
@@ -169,7 +233,9 @@
       "id": "dragon-combat",
       "name": "戦闘開始・終了バフドラゴン",
       "tier": "B",
-      "requiredTribes": ["DRAGON"],
+      "requiredTribes": [
+        "DRAGON"
+      ],
       "targetTavernTier": 5,
       "planSummary": "戦闘開始時バフやターン終了時効果（ドラッカリ併用）で安定して盤面サイズを伸ばす。",
       "keyCardNames": [
@@ -185,7 +251,9 @@
       "id": "elemental-scaling",
       "name": "酒場バフ・回転エレメンタル",
       "tier": "B",
-      "requiredTribes": ["ELEMENTAL"],
+      "requiredTribes": [
+        "ELEMENTAL"
+      ],
       "targetTavernTier": 5,
       "planSummary": "エレメンタルの売買回転で酒場スタッツと盤面を同時強化。経済力とブラン相性が鍵。",
       "keyCardNames": [
@@ -196,22 +264,6 @@
         "回転用エレメンタル全般"
       ],
       "positioningTip": "終盤は回転枠を1つ空けつつ、最終戦ではリロイ・毒袋・聖盾で埋める。"
-    },
-    {
-      "id": "naga-spellcraft",
-      "name": "呪文錬成ナーガ",
-      "tier": "B",
-      "requiredTribes": ["NAGA"],
-      "targetTavernTier": 5,
-      "planSummary": "毎ターンの呪文錬成カウントを稼いで永続スケール＆聖盾・疾風を柔軟に付与。",
-      "keyCardNames": [
-        "ディープブルー・クルーナー",
-        "ゼスティ・シェイカー"
-      ],
-      "supportCardNames": [
-        "呪文錬成ナーガ全般"
-      ],
-      "positioningTip": "聖盾・疾風を毎ターン相手の弱点に合わせて付け替える。"
     }
   ]
 }
