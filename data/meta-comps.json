@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-23-auto",
+  "version": "2026-12-24-auto",
   "earlyCurves": [
     {
       "name": "標準カーブ（迷ったらこれ）",
@@ -15,6 +15,46 @@
     }
   ],
   "comps": [
+    {
+      "id": "trend-e591aae69687",
+      "name": "呪文獣バフ構成",
+      "tier": "S",
+      "requiredTribes": [
+        "BEAST"
+      ],
+      "targetTavernTier": 5,
+      "planSummary": "呪文やトークンの発生をトリガーにして獣全体のステータスを爆発的に成長させられるため、終盤の戦闘力が圧倒的であるため。 序盤はトークン系獣で安定させ、中盤以降にバナナ・スラマやハミング・バードを集めて一気にバフを重ねていく。",
+      "keyCardNames": [
+        "バナナ・スラマ",
+        "ハミング・バード",
+        "お宝オウム"
+      ],
+      "supportCardNames": [
+        "タイタス・リーヴェンデア",
+        "ハイカラ・スカラベ"
+      ],
+      "positioningTip": "バナナ・スラマやキーとなる断末魔持ちを左側に置き、タイタス・リーヴェンデアを安全な右側に配置する。"
+    },
+    {
+      "id": "trend-e382ade383ab",
+      "name": "キルボア成長構成",
+      "tier": "A",
+      "requiredTribes": [
+        "QUILBOAR"
+      ],
+      "targetTavernTier": 4,
+      "planSummary": "ブラッドジェムの蓄積効率が非常に高く、毎ターンの継続的なステータス上昇によって安定して上位を狙えるため。 今夜はジャズるボアや針だらけな笛吹きを早めに確保し、手札のブラッドジェムの価値をひたすら高めていく。",
+      "keyCardNames": [
+        "今夜はジャズるボア",
+        "針だらけな笛吹き",
+        "三びきの子ルボア"
+      ],
+      "supportCardNames": [
+        "レイザーフェンの地霊術師",
+        "ロードボア"
+      ],
+      "positioningTip": "ブラッドジェムを生み出すミニオンを左側に配置して戦闘前のリソース効率を最大化する。"
+    },
     {
       "id": "trend-e382b4e383bc",
       "name": "ゴールデン・タイムリープ軸コンボ",
@@ -228,42 +268,6 @@
         "超電磁メカ全般"
       ],
       "positioningTip": "聖盾張り直し役の前に挑発・召喚役を配置し、相手の盾剥がし（爆破係）をケア。"
-    },
-    {
-      "id": "dragon-combat",
-      "name": "戦闘開始・終了バフドラゴン",
-      "tier": "B",
-      "requiredTribes": [
-        "DRAGON"
-      ],
-      "targetTavernTier": 5,
-      "planSummary": "戦闘開始時バフやターン終了時効果（ドラッカリ併用）で安定して盤面サイズを伸ばす。",
-      "keyCardNames": [
-        "ドラッカリの呪い師",
-        "ブラン・ブロンズビアード"
-      ],
-      "supportCardNames": [
-        "聖盾・戦闘開始バフ持ちドラゴン"
-      ],
-      "positioningTip": "戦闘開始バフは左から発動するため、バフ付与役を左・受け手を右に並べる。"
-    },
-    {
-      "id": "elemental-scaling",
-      "name": "酒場バフ・回転エレメンタル",
-      "tier": "B",
-      "requiredTribes": [
-        "ELEMENTAL"
-      ],
-      "targetTavernTier": 5,
-      "planSummary": "エレメンタルの売買回転で酒場スタッツと盤面を同時強化。経済力とブラン相性が鍵。",
-      "keyCardNames": [
-        "ブラン・ブロンズビアード",
-        "ドラッカリの呪い師"
-      ],
-      "supportCardNames": [
-        "回転用エレメンタル全般"
-      ],
-      "positioningTip": "終盤は回転枠を1つ空けつつ、最終戦ではリロイ・毒袋・聖盾で埋める。"
     }
   ]
 }
